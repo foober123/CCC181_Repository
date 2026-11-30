@@ -12,7 +12,13 @@ from sqlalchemy.exc import IntegrityError
 from datetime import timedelta, timezone
 
 from models import Order, OrderItem, OrderStatusHistory, db
-from queries import waiting_list, queue_position
+
+from queries import (
+    daily_summary,
+    orders_today,
+    queue_position,
+    waiting_list,
+)
 
 load_dotenv()
 
@@ -36,7 +42,13 @@ def local_time(value):
         if value else ""
     )
 
-
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        order_types=orders_today(),
+    )
 
 @app.route("/")
 def index():

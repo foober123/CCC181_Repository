@@ -31,6 +31,10 @@
                {% if request.endpoint == 'staff_dashboard' %}aria-current="page"{% endif %}
                href="{{url_for('index')}}">Staff</a>
           </li>
+
+          <li>
+              <a class="nav-link" href="{{ url_for('staff_reports') }}">Reports</a>
+          </li>
         </ul>
       </div>
     </div>
