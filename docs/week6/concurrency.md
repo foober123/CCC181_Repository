@@ -9,10 +9,10 @@ Terminal B `FOR UPDATE`:
 ![terminal_B_fu](screenshots/terminal_B_for_update.png)
 
 Terminal A `FOR UPDATE SKIP LOCKED`:
-![terminal_A_fusl](screenshots/terminal_A_for_update_skip_locked.png)
+![terminal_A_fusl](screenshots/terminal_A_skip_locked.png)
 
 Terminal B `FOR UPDATE SKIP LOCKED`:
-![terminal_B_fusl](screenshots/terminal_B_for_update_skip_locked.png)
+![terminal_B_fusl](screenshots/terminal_B_skip_locked.png)
 
 ## Table
 | Test                     | Terminal A                                       | Terminal B                                                               | Result                                             |

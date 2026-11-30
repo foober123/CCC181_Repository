@@ -1,8 +1,18 @@
 from datetime import datetime
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    func,
+    text,
+)
 
 db = SQLAlchemy()
 
@@ -60,6 +70,12 @@ class Order(db.Model):
             )
             """,
             name="ck_orders_address_by_order_type",
+        ),
+        Index(
+            "ix_orders_waiting",
+            "created_at",
+            "id",
+            postgresql_where=text("status = 'WAITING'"),
         ),
     )
 

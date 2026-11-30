@@ -9,9 +9,11 @@ from flask import (
 from flask_migrate import Migrate
 from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError
-from datetime import timedelta, timezone
-
+from datetime import datetime, timedelta, timezone
 from models import Order, OrderItem, OrderStatusHistory, db
+import random
+from sqlalchemy import text
+
 
 from queries import (
     daily_summary,
@@ -294,6 +296,28 @@ def join():
     return redirect(url_for("ticket", ticket_id=new_order.id))
 
 
+@app.post("/staff/tickets/<int:ticket_id>/delete")
+def delete_ticket(ticket_id):
+    order = db.session.get(Order, ticket_id)
+
+    if order is None:
+        abort(404)
+
+    db.session.delete(order)
+
+    try:
+        db.session.commit()
+        flash(f"Order #{ticket_id} was deleted.", "warning")
+
+    except IntegrityError:
+        db.session.rollback()
+        flash("Unable to delete this order.", "danger")
+
+    return redirect(url_for("index"))
+
+
+
+
 # --------------------------------------------------
 # HELLO
 # --------------------------------------------------
@@ -368,25 +392,73 @@ def seed():
         db.session.rollback()
         print("Unable to seed sample orders.")
 
-@app.post("/staff/tickets/<int:ticket_id>/delete")
-def delete_ticket(ticket_id):
-    order = db.session.get(Order, ticket_id)
 
-    if order is None:
-        abort(404)
+@app.cli.command("seed-performance")
+def seed_performance():
+    """Generate temporary orders for database performance testing."""
 
-    db.session.delete(order)
+    total_orders = 200_000
+    batch_size = 5_000
+
+    # Avoid accidentally generating duplicate test datasets.
+    existing = db.session.scalar(
+        db.select(db.func.count())
+        .select_from(Order)
+        .where(Order.customer_name.like("PERF TEST %"))
+    )
+
+    if existing:
+        print("Performance test data already exists. Aborting.")
+        return
+
+    statuses = [
+        "WAITING",
+        "CALLED",
+        "IN_TRANSIT",
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE",
+        "CANCELLED",
+    ]
+
+    now = datetime.now(timezone.utc)
 
     try:
+        for start in range(0, total_orders, batch_size):
+            batch = []
+
+            for n in range(start, min(start + batch_size, total_orders)):
+                order_type = random.choice(["DELIVERY", "WALK_IN"])
+
+                batch.append({
+                    "customer_name": f"PERF TEST {n + 1}",
+                    "order_type": order_type,
+                    "address": (
+                        f"Test Address {n + 1}"
+                        if order_type == "DELIVERY"
+                        else None
+                    ),
+                    "status": random.choice(statuses),
+                    "created_at": now - timedelta(
+                        seconds=random.randint(0, 90 * 24 * 60 * 60)
+                    ),
+                })
+
+            db.session.execute(Order.__table__.insert(), batch)
+            db.session.commit()
+
+            print(f"Generated {start + len(batch)} / {total_orders} orders")
+
+        db.session.execute(text("ANALYZE orders"))
         db.session.commit()
-        flash(f"Order #{ticket_id} was deleted.", "warning")
 
-    except IntegrityError:
+        print("Performance test data generated successfully.")
+
+    except Exception:
         db.session.rollback()
-        flash("Unable to delete this order.", "danger")
-
-    return redirect(url_for("index"))
-
+        print("Error generating performance test data.")
+        raise
 
 # --------------------------------------------------
 # RUN APPLICATION
