@@ -1,5 +1,6 @@
 import os
 
+
 from dotenv import load_dotenv
 from flask import (
     Flask, abort, flash, redirect,
@@ -11,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from datetime import timedelta, timezone
 
 from models import Order, OrderItem, OrderStatusHistory, db
+from queries import waiting_list
 
 load_dotenv()
 
@@ -120,30 +122,20 @@ def ticket_status(ticket_id):
     })
 
 
-
 @app.get("/staff")
 def staff_dashboard():
     order_type = request.args.get("order_type")
 
-    query = Order.query.filter(
-        Order.status.in_(["WAITING", "IN_TRANSIT"])
-    )
+    if order_type not in ("DELIVERY", "WALK_IN"):
+        order_type = None
 
-    if order_type in ["DELIVERY", "WALK_IN"]:
-        query = query.filter(Order.order_type == order_type)
-
-    orders = query.order_by(
-        Order.created_at.asc(),
-        Order.id.asc()
-    ).all()
+    queue = waiting_list(order_type)
 
     return render_template(
         "staff.html",
-        queue=orders,
-        selected=order_type
+        tickets=queue,
+        filter_status=order_type
     )
-
-
 
 @app.post("/tickets/<int:ticket_id>/<action>")
 def update_ticket(ticket_id, action):
