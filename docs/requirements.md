@@ -12,13 +12,19 @@
 | FR-01 | Push an order to the Queue                                                          | Must     | Yes         | Done (Week 3) |
 | FR-02 | Check Pending Orders                                                                | Must     | Yes         | Done (Week 3) |
 | FR-03 | View Order Details                                                                  | Must     | Yes         | Done (Week 3) |
-| FR-04 | Mark order as Complete                                                              | Must     | Yes         | Done (Week 3)              |
-| FR-05 | Mark order as Cancelled                                                             | Must     | Yes         | Done (Week 3)              |
-| FR-06 | Mark order as IN_TRANSIT                                                            | Must     | Yes         | Done (Week 3)              |
-| FR-07 | Name and address are separate ★                                                     | Must     | Yes         | Later                      |
-| FR-08 | System rejects any attempt to register a Walk-In service as IN_TRANSIT ★            | Must     | Yes         | Later                      |
-| FR-09 | Filter Orders that are in progress (i.e orders with a WAITING or IN_TRANSIT status) | Must     | No          | Done (Week 3)              |
-| FR-10 | Walk-in orders have no address  ★                                                   | Must     | Yes         | Later                      |
+| FR-04 | Mark order as Complete                                                              | Must     | Yes         | Done (Week 3) |
+| FR-05 | Mark order as Cancelled                                                             | Must     | Yes         | Done (Week 3) |
+| FR-06 | Mark order as IN_TRANSIT                                                            | Must     | Yes         | Done (Week 3) |
+| FR-07 | Name and address are separate ★                                                     | Must     | Yes         | Done (Week 4) |
+| FR-08 | System rejects any attempt to register a Walk-In service as IN_TRANSIT ★            | Must     | Yes         | Done (Week 4) |
+| FR-09 | Filter Orders that are in progress (i.e orders with a WAITING or IN_TRANSIT status) | Must     | No          | Done (Week 3) |
+| FR-10 | Walk-in orders have no address  ★                                                   | Must     | Yes         | Later         |
+| FR-11 | Search orders by customer name                                                      | Should   | No          | Later         |
+| FR-12 | View orders within a specified date range                                           | Should   | No          | Later         |
+| FR-13 | View the most frequently ordered products                                           | Should   | No          | Later         |
+| FR-14 | View the total quantity of items ordered within a specified period                  | Should   | No          | Later         |
+
+
 
 ## Non-Functional Requirements
 | ID     | Requirement                                                                               | Category       | Priority |
