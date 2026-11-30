@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from datetime import timedelta, timezone
 
 from models import Order, OrderItem, OrderStatusHistory, db
-from queries import waiting_list
+from queries import waiting_list, queue_position
 
 load_dotenv()
 
@@ -35,22 +35,6 @@ def local_time(value):
         value.astimezone(PH_TIME).strftime("%b %d, %I:%M %p")
         if value else ""
     )
-
-
-def get_people_ahead(order):
-    """Count waiting orders of the same type placed before this order."""
-
-    return Order.query.filter(
-        Order.order_type == order.order_type,
-        Order.status == "WAITING",
-        or_(
-            Order.created_at < order.created_at,
-            and_(
-                Order.created_at == order.created_at,
-                Order.id < order.id
-            )
-        )
-    ).count()
 
 
 
@@ -87,38 +71,31 @@ def index():
     )
 
 
-
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
-    order = db.session.get(Order, ticket_id)
+    t = db.get_or_404(Order, ticket_id)
 
-    if order is None:
-        abort(404)
-
-    ahead = get_people_ahead(order)
+    position, in_line = queue_position(t.id)
 
     return render_template(
         "ticket.html",
-        ticket=order,
-        ahead=ahead
+        ticket=t,
+        position=position,
+        in_line=in_line
     )
-
-
 
 @app.get("/api/tickets/<int:ticket_id>/status")
 def ticket_status(ticket_id):
-    order = db.session.get(Order, ticket_id)
+    t = db.get_or_404(Order, ticket_id)
 
-    if order is None:
-        abort(404)
-
-    ahead = get_people_ahead(order)
+    position, in_line = queue_position(t.id)
 
     return jsonify({
-        "ticket_number": order.id,
-        "name": order.customer_name,
-        "status": order.status,
-        "people_ahead": ahead
+        "ticket_number": t.id,
+        "name": t.customer_name,
+        "status": t.status,
+        "position": position,
+        "in_line": in_line
     })
 
 

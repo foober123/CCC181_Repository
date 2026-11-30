@@ -4,6 +4,35 @@ from sqlalchemy import text
 
 from models import db
 
+POSITION = text("""
+    WITH line AS (
+        SELECT
+            id,
+            ROW_NUMBER() OVER (
+                ORDER BY created_at, id
+            ) AS position,
+            COUNT(*) OVER () AS in_line
+        FROM orders
+        WHERE status = 'WAITING'
+    )
+    SELECT position, in_line
+    FROM line
+    WHERE id = :order_id
+""")
+
+def queue_position(order_id):
+    row = db.session.execute(
+        POSITION, {"order_id": order_id}
+    ).first()
+
+    return (row.position, row.in_line) if row else (None, None)
+
+def queue_position(order_id):
+    row = db.session.execute(
+        POSITION, {"order_id": order_id}
+    ).first()
+
+    return (row.position, row.in_line) if row else (None, None)
 
 WAITING_LIST = text("""
     SELECT
@@ -41,3 +70,5 @@ def waiting_list(order_type=None):
         WAITING_LIST,
         {"order_type": order_type}
     ).mappings().all()
+
+

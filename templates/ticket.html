@@ -88,29 +88,71 @@
 
         <hr>
 
-        <!-- QUEUE INFORMATION -->
-        <div class="text-center">
+    <!-- QUEUE INFORMATION -->
+    <div class="text-center">
 
-          <p>
-            <strong>Orders Ahead:</strong>
-            <span id="orders-ahead">{{ ahead }}</span>
-          </p>
+      <div id="queue-position">
+        {% if position == 1 %}
+          <h4>You're next!</h4>
+        {% elif position is not none %}
+          <h4>You are number {{ position }} of {{ in_line }} in line.</h4>
+        {% else %}
+          <p>Your queue position is unavailable.</p>
+        {% endif %}
 
-          <p class="text-muted small" id="queue-message">
-            Your order status will refresh automatically.
-          </p>
+        <p>
+          <strong>Orders Ahead:</strong>
+          <span id="orders-ahead">
+            {{ position - 1 if position is not none else "Unavailable" }}
+          </span>
+        </p>
+      </div>
 
-          <a href="{{ url_for('index') }}"
-             class="btn btn-outline-primary">
-            &larr; Back to the queue
-          </a>
+      <p class="text-muted small" id="queue-message">
+        Your order status will refresh automatically.
+      </p>
 
+    </div>
+
+
+
+            </div>
+
+          </div>
         </div>
 
       </div>
     </div>
 
-  </div>
+
+<hr>
+
+<!-- ORDER STATUS HISTORY -->
+<h5>Order Status History</h5>
+
+<ul class="list-group mb-3" id="status-history">
+  {% for entry in ticket.status_history %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>
+        {{ entry.status.replace('_', ' ') }}
+      </span>
+
+      <small class="text-muted">
+        {{ entry.changed_at|local }}
+      </small>
+    </li>
+  {% else %}
+    <li class="list-group-item text-muted">
+      No status history available.
+    </li>
+  {% endfor %}
+</ul>
+
+<div class="text-center">
+  <a href="{{ url_for('index') }}"
+     class="btn btn-outline-primary">
+    &larr; Back to the queue
+  </a>
 </div>
 
 {% endblock %}
@@ -122,8 +164,9 @@ document.addEventListener("DOMContentLoaded", function () {
   const statusUrl = "{{ url_for('ticket_status', ticket_id=ticket.id) }}";
 
   const statusBadge = document.getElementById("status-badge");
-  const ordersAhead = document.getElementById("orders-ahead");
+  const queuePosition = document.getElementById("queue-position");
   const queueMessage = document.getElementById("queue-message");
+  const ordersAhead = document.getElementById("orders-ahead");
 
   async function refreshStatus() {
     try {
@@ -137,8 +180,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Update status badge
       statusBadge.textContent = data.status.replaceAll("_", " ");
-
-      // Reset badge colours
       statusBadge.className = "badge ms-2";
 
       if (data.status === "WAITING") {
@@ -151,21 +192,48 @@ document.addEventListener("DOMContentLoaded", function () {
         statusBadge.classList.add("bg-danger");
       }
 
-      // Update queue position
-      ordersAhead.textContent = data.people_ahead;
-
-      // Update message
+      // Update queue information
       if (data.status === "WAITING") {
+
+        queuePosition.style.display = "block";
+
+        if (data.position !== null && data.position !== undefined) {
+
+          const ahead = data.position - 1;
+
+          queuePosition.innerHTML = `
+            <h4>
+              ${data.position === 1
+                ? "You're next!"
+                : `You are number ${data.position} of ${data.in_line} in line.`}
+            </h4>
+          `;
+
+          ordersAhead.textContent = ahead;
+
+        } else {
+          queuePosition.innerHTML =
+            "<p>Your queue position is unavailable.</p>";
+
+          ordersAhead.textContent = "Unavailable";
+        }
+
         queueMessage.textContent =
-          data.people_ahead === 0
+          data.position === 1
             ? "Your order is next in the queue!"
             : "Please wait while your order is being prepared.";
-      } else if (data.status === "IN_TRANSIT") {
-        queueMessage.textContent = "Your order is on its way!";
-      } else if (data.status === "COMPLETE") {
-        queueMessage.textContent = "Your order is complete. Thank you!";
-      } else if (data.status === "CANCELLED") {
-        queueMessage.textContent = "This order has been cancelled.";
+
+      } else {
+
+        queuePosition.style.display = "none";
+
+        if (data.status === "IN_TRANSIT") {
+          queueMessage.textContent = "Your order is on its way!";
+        } else if (data.status === "COMPLETE") {
+          queueMessage.textContent = "Your order is complete. Thank you!";
+        } else if (data.status === "CANCELLED") {
+          queueMessage.textContent = "This order has been cancelled.";
+        }
       }
 
     } catch (error) {
@@ -173,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // Refresh every 10 seconds
+  // Refresh immediately, then every 10 seconds
   refreshStatus();
   setInterval(refreshStatus, 10000);
 
