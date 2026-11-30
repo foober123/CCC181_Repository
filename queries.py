@@ -1,9 +1,8 @@
 """SQL queries for the delivery queue and staff reports."""
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 
-from models import db
-
+from models import db, Order, OrderStatusHistory
 
 
 POSITION = text("""
@@ -80,7 +79,7 @@ WAITING_LIST = text("""
     LEFT JOIN order_items oi
         ON oi.order_id = o.id
 
-    WHERE o.status IN ('WAITING', 'IN_TRANSIT')
+    WHERE o.status IN ('WAITING', 'CALLED', 'IN_TRANSIT')
       AND (
           CAST(:order_type AS varchar) IS NULL
           OR o.order_type = :order_type
@@ -190,3 +189,31 @@ def orders_today():
     return db.session.execute(
         ORDERS_TODAY
     ).mappings().all()
+
+
+
+def call_next_order():
+    """Lock and call the next available waiting order."""
+
+    statement = (
+        select(Order)
+        .where(Order.status == "WAITING")
+        .order_by(Order.created_at, Order.id)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+
+    order = db.session.scalar(statement)
+
+    if order is None:
+        return None
+
+    order.status = "CALLED"
+
+    order.status_history.append(
+        OrderStatusHistory(status="CALLED")
+    )
+
+    db.session.commit()
+
+    return order

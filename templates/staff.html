@@ -34,12 +34,18 @@
 
         </div>
 
-        <div class="ms-auto">
-            <a href="{{ url_for('join_form') }}"
-               class="btn btn-success place-order-btn">
-                <strong>+ PLACE ORDER</strong>
-            </a>
-        </div>
+    <div class="ms-auto d-flex gap-2 flex-wrap">
+        <form method="POST" action="{{ url_for('staff_call_next') }}">
+            <button type="submit" class="btn btn-primary">
+                Call Next
+            </button>
+        </form>
+
+        <a href="{{ url_for('join_form') }}"
+           class="btn btn-success place-order-btn">
+            <strong>+ PLACE ORDER</strong>
+        </a>
+    </div>
 
     </div>
 </div>
@@ -82,12 +88,13 @@
                     <p class="mb-0">
                         <strong>Status:</strong>
 
-                        <span class="badge
-                            {% if t.status == 'WAITING' %}bg-warning text-dark
-                            {% elif t.status == 'IN_TRANSIT' %}bg-info text-dark
-                            {% elif t.status == 'COMPLETE' %}bg-success
-                            {% elif t.status == 'CANCELLED' %}bg-danger
-                            {% endif %}">
+                <span class="badge
+                    {% if t.status == 'WAITING' %}bg-warning text-dark
+                    {% elif t.status == 'CALLED' %}bg-primary
+                    {% elif t.status == 'IN_TRANSIT' %}bg-info text-dark
+                    {% elif t.status == 'COMPLETE' %}bg-success
+                    {% elif t.status == 'CANCELLED' %}bg-danger
+                    {% endif %}">
                             {{ t.status.replace('_', ' ') }}
                         </span>
                     </p>
@@ -96,8 +103,7 @@
                 <!-- RIGHT: STAFF ACTION BUTTONS -->
                 <div class="d-flex gap-2 flex-wrap justify-content-end">
 
-                    {% if t.status in ['WAITING', 'IN_TRANSIT'] %}
-
+                    {% if t.status in ['WAITING', 'CALLED', 'IN_TRANSIT'] %}
                         <!-- IN TRANSIT: DELIVERY ONLY -->
                         {% if t.order_type == 'DELIVERY' and t.status == 'WAITING' %}
                         <form method="POST"

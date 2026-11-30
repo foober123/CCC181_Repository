@@ -18,6 +18,7 @@ from queries import (
     orders_today,
     queue_position,
     waiting_list,
+    call_next_order
 )
 
 load_dotenv()
@@ -33,6 +34,16 @@ migrate = Migrate(app, db)
 
 PH_TIME = timezone(timedelta(hours=8))
 
+@app.post("/staff/call-next")
+def staff_call_next():
+    order = call_next_order()
+
+    if order is None:
+        flash("There are no waiting orders.", "info")
+    else:
+        flash(f"Order #{order.id} has been called.", "success")
+
+    return redirect(url_for("staff_dashboard"))
 
 @app.template_filter("local")
 def local_time(value):
@@ -58,7 +69,7 @@ def index():
 
     if filter_status == "progress":
         query = query.filter(
-            Order.status.in_(["WAITING", "IN_TRANSIT"])
+            Order.status.in_(["WAITING", "CALLED", "IN_TRANSIT"])
         )
 
     elif filter_status == "1":

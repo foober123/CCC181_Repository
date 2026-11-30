@@ -43,11 +43,9 @@ class Order(db.Model):
             name="ck_orders_order_type",
         ),
         CheckConstraint(
-            "status IN ('WAITING', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
+            "status IN ('WAITING', 'CALLED', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
             name="ck_orders_status",
         ),
-        
-
         CheckConstraint(
             """
             (
@@ -63,7 +61,6 @@ class Order(db.Model):
             """,
             name="ck_orders_address_by_order_type",
         ),
-
     )
 
 
@@ -107,7 +104,7 @@ class OrderStatusHistory(db.Model):
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('WAITING', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
+            "status IN ('WAITING', 'CALLED', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
             name="ck_order_status_history_status",
         ),
     )
