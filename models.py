@@ -1,8 +1,20 @@
 from datetime import datetime
+from decimal import Decimal
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    func,
+    text,
+)
 
 db = SQLAlchemy()
 
@@ -43,11 +55,9 @@ class Order(db.Model):
             name="ck_orders_order_type",
         ),
         CheckConstraint(
-            "status IN ('WAITING', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
+            "status IN ('WAITING', 'CALLED', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
             name="ck_orders_status",
         ),
-        
-
         CheckConstraint(
             """
             (
@@ -63,7 +73,12 @@ class Order(db.Model):
             """,
             name="ck_orders_address_by_order_type",
         ),
-
+        Index(
+            "ix_orders_waiting",
+            "created_at",
+            "id",
+            postgresql_where=text("status = 'WAITING'"),
+        ),
     )
 
 
@@ -77,6 +92,12 @@ class OrderItem(db.Model):
     )
     product_name: Mapped[str] = mapped_column(String(120), nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
+    unit_price: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        nullable=False,
+        default=Decimal("0.00"),
+        server_default="0.00",
+    )
 
     order: Mapped["Order"] = relationship(back_populates="items")
 
@@ -84,6 +105,10 @@ class OrderItem(db.Model):
         CheckConstraint(
             "quantity > 0",
             name="ck_order_items_quantity",
+        ),
+        CheckConstraint(
+            "unit_price >= 0",
+            name="ck_order_items_unit_price",
         ),
     )
 
@@ -107,7 +132,7 @@ class OrderStatusHistory(db.Model):
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('WAITING', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
+            "status IN ('WAITING', 'CALLED', 'IN_TRANSIT', 'COMPLETE', 'CANCELLED')",
             name="ck_order_status_history_status",
         ),
     )

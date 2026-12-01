@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Staff Reports</h2>
+    <p class="text-muted">
+        Overview of order activity and processing.
+    </p>
+
+    <!-- Daily Summary -->
+    <section class="mt-4">
+        <h4>Daily Order Summary</h4>
+
+        {% if days %}
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered report-table">
+        <caption>Daily order totals for the last seven active days</caption>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Joined</th>
+                <th>Completed</th>
+                <th>Cancelled</th>
+                <th>Completion Rate</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for day in days %}
+            <tr>
+                <td data-label="Date">{{ day.day.strftime("%b %d, %Y") }}</td>
+                <td data-label="Joined">{{ day.joined }}</td>
+                <td data-label="Completed">{{ day.completed }}</td>
+                <td data-label="Cancelled">{{ day.cancelled }}</td>
+                <td data-label="Completion Rate">
+                    {% if day.completed_pct is not none %}
+                        {{ day.completed_pct }}%
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>            
+
+        </div>
+        {% else %}
+            <p class="text-muted">
+                No order activity has been recorded yet.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- Today's Orders -->
+    <section class="mt-5">
+        <h4>Today's Orders by Type</h4>
+
+        {% if order_types %}
+        <div class="table-responsive">
+                <table class="table table-striped table-bordered report-table">
+                    <caption>Today's orders and average time to first progress</caption>
+                    <thead>
+                        <tr>
+                            <th>Order Type</th>
+                            <th>Total Orders</th>
+                            <th>Average Wait</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order_types %}
+                        <tr>
+                            <td data-label="Order Type">{{ item.order_type }}</td>
+                            <td data-label="Total Orders">{{ item.orders }}</td>
+                            <td data-label="Average Wait">
+                                {% if item.avg_wait is not none %}
+                                    {{ (item.avg_wait.total_seconds() // 60)|int }} min
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+
+        </div>
+        {% else %}
+            <p class="text-muted">
+                No orders have been recorded today.
+            </p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
