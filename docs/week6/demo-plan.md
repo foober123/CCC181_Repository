@@ -4,7 +4,7 @@
 **Setting:** Small shop handling walk-in and delivery orders  
 **Presenter:** Charlson Fabrigar  
 **Student ID:** 2024-0796  
-**Section:**    
+**Section:** CS3A   
 **Presentation date:** December 2, 2026
 
 ## 1. Presentation Schedule
