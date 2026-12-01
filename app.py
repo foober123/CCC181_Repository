@@ -1,6 +1,5 @@
 import os
 
-
 from dotenv import load_dotenv
 from flask import (
     Flask, abort, flash, redirect,
@@ -13,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 from models import Order, OrderItem, OrderStatusHistory, db
 import random
 from sqlalchemy import text
+from decimal import Decimal, InvalidOperation
+
 
 from sqlalchemy import func, select
 from zoneinfo import ZoneInfo
@@ -41,6 +42,8 @@ from api import api
 app.register_blueprint(api)
 
 PH_TIME = timezone(timedelta(hours=8))
+
+
 
 def get_dashboard_counts():
     waiting_count = db.session.scalar(
@@ -144,11 +147,17 @@ def ticket(ticket_id):
 
     position, in_line = queue_position(t.id)
 
+    order_total = sum(
+        (item.unit_price * item.quantity for item in t.items),
+        Decimal("0.00")
+    )
+
     return render_template(
         "ticket.html",
         ticket=t,
         position=position,
-        in_line=in_line
+        in_line=in_line,
+        order_total=order_total
     )
 
 @app.get("/api/tickets/<int:ticket_id>/status")
@@ -268,7 +277,6 @@ def join_form():
     return render_template("join.html", form={})
 
 
-
 @app.post("/join")
 def join():
     form = request.form
@@ -294,18 +302,20 @@ def join():
     # Collect order items
     items = form.getlist("item[]")
     quantities = form.getlist("quantity[]")
+    prices = form.getlist("price[]")
 
     order_items = []
 
-    if len(items) != len(quantities):
+    if len(items) != len(quantities) or len(items) != len(prices):
         errors["orders"] = "Invalid order items."
 
     else:
-        for item, quantity in zip(items, quantities):
+        for item, quantity, price in zip(items, quantities, prices):
             item = item.strip()
+            price = price.strip()
 
             # Ignore completely empty rows
-            if not item and not quantity:
+            if not item and not quantity and not price:
                 continue
 
             if not item:
@@ -320,10 +330,21 @@ def join():
                 errors["orders"] = "Enter a valid quantity."
                 break
 
+            try:
+                unit_price = Decimal(price)
+                if not unit_price.is_finite() or unit_price < 0:
+                    raise ValueError
+                if unit_price.as_tuple().exponent < -2:
+                    raise ValueError
+            except (ValueError, InvalidOperation):
+                errors["orders"] = "Enter a valid price with up to two decimal places."
+                break
+
             order_items.append(
                 OrderItem(
                     product_name=item,
-                    quantity=int(quantity)
+                    quantity=int(quantity),
+                    unit_price=unit_price,
                 )
             )
 
@@ -372,7 +393,6 @@ def join():
     )
 
     return redirect(url_for("ticket", ticket_id=new_order.id))
-
 
 @app.post("/staff/tickets/<int:ticket_id>/delete")
 def delete_ticket(ticket_id):

@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Numeric,
     String,
     Text,
     func,
@@ -90,6 +92,12 @@ class OrderItem(db.Model):
     )
     product_name: Mapped[str] = mapped_column(String(120), nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
+    unit_price: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        nullable=False,
+        default=Decimal("0.00"),
+        server_default="0.00",
+    )
 
     order: Mapped["Order"] = relationship(back_populates="items")
 
@@ -97,6 +105,10 @@ class OrderItem(db.Model):
         CheckConstraint(
             "quantity > 0",
             name="ck_order_items_quantity",
+        ),
+        CheckConstraint(
+            "unit_price >= 0",
+            name="ck_order_items_unit_price",
         ),
     )
 
