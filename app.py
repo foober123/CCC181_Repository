@@ -14,6 +14,8 @@ from models import Order, OrderItem, OrderStatusHistory, db
 import random
 from sqlalchemy import text
 
+from sqlalchemy import func, select
+from zoneinfo import ZoneInfo
 
 from queries import (
     daily_summary,
@@ -39,6 +41,41 @@ from api import api
 app.register_blueprint(api)
 
 PH_TIME = timezone(timedelta(hours=8))
+
+def get_dashboard_counts():
+    waiting_count = db.session.scalar(
+        select(func.count()).select_from(Order)
+        .where(Order.status == "WAITING")
+    )
+
+    called_count = db.session.scalar(
+        select(func.count()).select_from(Order)
+        .where(Order.status == "CALLED")
+    )
+
+    transit_count = db.session.scalar(
+        select(func.count()).select_from(Order)
+        .where(Order.status == "IN_TRANSIT")
+    )
+
+    today_start = datetime.now(
+        ZoneInfo("Asia/Manila")
+    ).replace(hour=0, minute=0, second=0, microsecond=0)
+
+    completed_today = db.session.scalar(
+        select(func.count(func.distinct(OrderStatusHistory.order_id)))
+        .where(
+            OrderStatusHistory.status == "COMPLETE",
+            OrderStatusHistory.changed_at >= today_start
+        )
+    )
+
+    return {
+        "waiting_count": waiting_count,
+        "called_count": called_count,
+        "transit_count": transit_count,
+        "completed_today": completed_today
+    }
 
 @app.post("/staff/call-next")
 def staff_call_next():
@@ -96,7 +133,8 @@ def index():
         "staff.html",
         name="Admin",
         tickets=orders,
-        filter_status=filter_status
+        filter_status=filter_status,
+        **get_dashboard_counts()
     )
 
 
@@ -127,7 +165,6 @@ def ticket_status(ticket_id):
         "in_line": in_line
     })
 
-
 @app.get("/staff")
 def staff_dashboard():
     order_type = request.args.get("order_type")
@@ -137,10 +174,41 @@ def staff_dashboard():
 
     queue = waiting_list(order_type)
 
+    # Current order counts
+    waiting_count = db.session.scalar(
+        select(func.count()).select_from(Order)
+        .where(Order.status == "WAITING")
+    )
+
+    called_count = db.session.scalar(
+        select(func.count()).select_from(Order)
+        .where(Order.status == "CALLED")
+    )
+
+    transit_count = db.session.scalar(
+        select(func.count()).select_from(Order)
+        .where(Order.status == "IN_TRANSIT")
+    )
+
+    # Orders that transitioned to COMPLETE today
+    today_start = datetime.now(
+        ZoneInfo("Asia/Manila")
+    ).replace(hour=0, minute=0, second=0, microsecond=0)
+
+    completed_today = db.session.scalar(
+        select(func.count(func.distinct(OrderStatusHistory.order_id)))
+        .where(
+            OrderStatusHistory.status == "COMPLETE",
+            OrderStatusHistory.changed_at >= today_start
+        )
+    )
+
     return render_template(
         "staff.html",
-        tickets=queue,
-        filter_status=order_type
+        name="Admin",
+        tickets=orders,
+        filter_status=filter_status,
+        **get_dashboard_counts()
     )
 
 @app.post("/tickets/<int:ticket_id>/<action>")

@@ -146,4 +146,208 @@ footer {
 
 }
 
+/* Delete button */
+.delete-form {
+    margin: 0;
+    margin-left: auto;
+}
 
+.delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 16px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .delete-btn {
+        width: 52px;
+        height: 52px;
+        font-size: 23px;
+    }
+
+    .delete-form {
+        margin-left: auto;
+    }
+}
+
+/* Mobile queue layout */
+@media (max-width: 576px) {
+
+    /* Two-column filter grid */
+    .queue-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    .queue-filters .btn {
+        width: 100%;
+        white-space: nowrap;
+    }
+
+    /* Action buttons below filters */
+    .queue-actions {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+        margin: 12px 0 0 auto;
+    }
+
+    .queue-actions form,
+    .queue-actions > a {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .queue-actions button,
+    .queue-actions a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 52px;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+  }
+
+/* Mobile reports */
+@media (max-width: 576px) {
+
+    .report-table {
+        width: 100%;
+        border: 0;
+        margin-bottom: 1rem;
+    }
+
+    .report-table thead {
+        display: none;
+    }
+
+    .report-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .report-table tr {
+        display: block;
+        background: var(--card);
+        border: 1px solid #E2DED3;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        padding: 8px 12px;
+    }
+
+    .report-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border: 0;
+        border-bottom: 1px solid #E2DED3;
+        padding: 10px 0;
+        text-align: right;
+    }
+
+    .report-table td:last-child {
+        border-bottom: 0;
+    }
+
+    .report-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .report-table caption {
+        caption-side: bottom;
+        text-align: left;
+        padding-top: 8px;
+    }
+
+    .table-responsive {
+        overflow-x: visible;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    /* Reduce spacing between report sections */
+    .container section.mt-5 {
+        margin-top: 2rem !important;
+    }
+
+    /* Cleaner report card rows */
+    .report-table td {
+        background: var(--card) !important;
+    }
+
+}
+
+/* Queue dashboard */
+.queue-dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0 24px;
+}
+
+.dashboard-card {
+    background: var(--card);
+    border: 1px solid #E2DED3;
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dashboard-card span {
+    color: #5A6272;
+    font-size: 14px;
+}
+
+.dashboard-card strong {
+    font-size: 28px;
+}
+
+.dashboard-card.waiting {
+    border-left: 4px solid #ffc107;
+}
+
+.dashboard-card.called {
+    border-left: 4px solid #0d6efd;
+}
+
+.dashboard-card.transit {
+    border-left: 4px solid #0dcaf0;
+}
+
+.dashboard-card.completed {
+    border-left: 4px solid #198754;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .queue-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 16px 0 20px;
+    }
+
+    .dashboard-card {
+        padding: 12px;
+    }
+
+    .dashboard-card strong {
+        font-size: 24px;
+    }
+}
