@@ -1,4 +1,3 @@
-# Database Performance Testing
 
 ## 1. Before Adding Indexes
 
