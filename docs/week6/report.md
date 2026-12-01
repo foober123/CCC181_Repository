@@ -89,7 +89,7 @@ A Postman collection was created to test the REST API endpoints using both succe
 The collection was run using Postman's Collection Runner. The screenshots below show the test results.
 
 ![1](screenshots/postman_test_1.png)
-![2](screenshots/postman/test_2.png)
+![2](screenshots/postman_test_2.png)
 
 
 ## Reflection
