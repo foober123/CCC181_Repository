@@ -1,4 +1,5 @@
-system originally considered separate queue positions for delivery and walk-in orders. However, after considering the intended business workflow, a shared queue was adopted. Both delivery and walk-in orders are displayed in a single chronological order based on creation timestamps. Queue positions serve as visual indicators of an order's relative place in the pending order list. A shared order list provides staff with a unified overview of pending work, and avoids maintaining separate position calculations, and better reflects how small businesses this app is designed for work.
+
+## Reflection
 
 ### Database Schema Refinements
 

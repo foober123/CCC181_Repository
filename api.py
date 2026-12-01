@@ -2,7 +2,7 @@ from flask import Blueprint, current_app, request, url_for
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from werkzeug.exceptions import HTTPException
-
+from decimal import Decimal, InvalidOperation
 from models import Order, OrderItem, OrderStatusHistory, db
 from queries import call_next_order
 
@@ -49,10 +49,11 @@ def order_json(order):
         "order_type": order.order_type,
         "status": order.status,
         "created_at": order.created_at.isoformat(),
-        "items": [
+      "items": [
             {
                 "product_name": item.product_name,
                 "quantity": item.quantity,
+                "unit_price": str(item.unit_price),
             }
             for item in order.items
         ],
@@ -148,6 +149,7 @@ def validate_order(data):
 
             product_name = item.get("product_name")
             quantity = item.get("quantity")
+            unit_price = item.get("unit_price")
 
             if (
                 not isinstance(product_name, str)
@@ -167,8 +169,30 @@ def validate_order(data):
                     "Must be a positive integer."
                 )
 
-    return errors
+            try:
+                if (
+                    not isinstance(unit_price, (str, int, float))
+                    or isinstance(unit_price, bool)
+                ):
+                    raise ValueError
 
+                price = Decimal(str(unit_price))
+
+                if (
+                    not price.is_finite()
+                    or price < 0
+                    or price.as_tuple().exponent < -2
+                    or price >= Decimal("100000000")
+                ):
+                    raise ValueError
+
+            except (ValueError, InvalidOperation):
+                errors[f"items.{index}.unit_price"] = (
+                    "Must be a non-negative price with up to "
+                    "two decimal places and no more than 8 integer digits."
+                )
+
+    return errors
 
 # Part 8a: Create an order
 @api.post("/orders")
@@ -198,6 +222,7 @@ def create_order():
             OrderItem(
                 product_name=item["product_name"].strip(),
                 quantity=item["quantity"],
+                unit_price=Decimal(str(item["unit_price"])),
             )
             for item in data["items"]
         ],
