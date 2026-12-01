@@ -102,17 +102,25 @@
 
                 <!-- RIGHT: STAFF ACTION BUTTONS -->
                 <div class="d-flex gap-2 flex-wrap justify-content-end">
+                {% if t.status == 'WAITING' %}
+                <form method="POST"
+                      action="{{ url_for('update_ticket', ticket_id=t.id, action='call') }}">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Call
+                    </button>
+                </form>
+                {% endif %}
+
 
                     {% if t.status in ['WAITING', 'CALLED', 'IN_TRANSIT'] %}
-                        <!-- IN TRANSIT: DELIVERY ONLY -->
-                        {% if t.order_type == 'DELIVERY' and t.status == 'WAITING' %}
-                        <form method="POST"
-                              action="{{ url_for('update_ticket', ticket_id=t.id, action='in-transit') }}">
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                In Transit
-                            </button>
-                        </form>
-                        {% endif %}
+                       {% if t.order_type == 'DELIVERY' and t.status == 'CALLED' %}
+                <form method="POST"
+                      action="{{ url_for('update_ticket', ticket_id=t.id, action='in-transit') }}">
+                    <button type="submit" class="btn btn-info btn-lg">
+                        In Transit
+                    </button>
+                </form>
+                {% endif %}
 
                         <!-- COMPLETE -->
                         <form method="POST"

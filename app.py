@@ -151,6 +151,7 @@ def update_ticket(ticket_id, action):
         abort(404)
 
     new_status = {
+        "call": "CALLED",
         "in-transit": "IN_TRANSIT",
         "complete": "COMPLETE",
         "cancel": "CANCELLED"
@@ -159,10 +160,16 @@ def update_ticket(ticket_id, action):
     if new_status is None:
         abort(404)
 
-    # Only delivery orders can be marked in transit
-    if action == "in-transit" and order.order_type != "DELIVERY":
+    # Only waiting orders can be called
+    if action == "call" and order.status != "WAITING":
         abort(400)
 
+    # Only delivery orders can be marked in transit
+    if action == "in-transit":
+        if order.order_type != "DELIVERY" or order.status != "CALLED":
+            abort(400)
+
+    # Update status
     order.status = new_status
 
     # Save status history
@@ -186,7 +193,6 @@ def update_ticket(ticket_id, action):
     )
 
     return redirect(url_for("index"))
-
 
 
 @app.get("/join")
